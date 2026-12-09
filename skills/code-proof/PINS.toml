@@ -1,0 +1,21 @@
+# What this copy of code-proof was built from (generated at export; do not edit).
+# Commits name the source repositories, some of them internal. A `tree` is the git tree hash of
+# the directory as shipped (git rev-parse HEAD:<path> in a repository of this copy reproduces it).
+
+[skill]
+commit = "35d849361fd11bfbd59439089bfde983cf76b93b"
+
+[semantics] # semantics/: flight's semantics
+source_commit = "421fcfbb04e84b8ac830e5a95e162aa2ad53d115"
+tree = "0512dc489faf571791ceba0fa63f8a7ce241bd61"
+lean_toolchain = "leanprover/lean4:v4.35.0"
+mathlib = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+floatlib = "acba2057e452f32f4ed4f06bb0adbeda5342ba92"
+
+[breeze] # breeze/lean: the open-source LHL/LHLConc snapshot (file hashes in its SOURCE)
+leanified_hl_commit = "9a953ca2957439124e09e43497f86ef77065d275"
+
+[proofcert] # proofcert/: cert's licence-clean subset
+source_commit = "21ab51c0e24d20566f239fd43bd54cbeacd85b90"
+version = "21ab51c0e24d"
+tree = "c198d7afdfc98066ca061e9a5533b6b1cb4f6f14"

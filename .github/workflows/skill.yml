@@ -1,0 +1,24 @@
+# The code-proof skill: lint and typecheck its scripts, run its unit tests, and build and check the breeze lane.
+# The steps live in ci/check-skill.sh, so a local run checks the same things.
+name: skill
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  skill:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install Python 3.13 (breeze checker launcher)
+        run: uv python install 3.13
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Skill checks (ci/check-skill.sh)
+        run: bash ci/check-skill.sh

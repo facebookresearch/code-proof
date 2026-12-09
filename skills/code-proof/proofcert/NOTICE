@@ -1,0 +1,17 @@
+Licence-clean release package of the proofcert verifier core (README.md).
+
+Which licence covers which file (MANIFEST.tsv, column `licence`, per file):
+
+- compcert-port/: the GNU Lesser General Public License, version 2.1 or (at your option) any later version
+  (compcert-port/COPYING.LGPL-2.1, compcert-port/NOTICE): translations of LGPL-dual files of CompCert 3.17,
+  modules written for the port, and the Rust C -> s-expression exporter (`compcert-port/tools/csyntax2sexp-rs/`).
+- Everything else: the Apache License, Version 2.0 (LICENSE), except the third-party material below.
+
+Copyright (c) 2026 Meta Platforms, Inc. and affiliates, for our own files (each file's header gives its years).
+
+Third-party material:
+
+- `tools/replay_module.lean` is derived from `src/lean/LeanChecker.lean` of Lean 4 (Copyright (c) 2023 Kim
+  Morrison; Apache License, Version 2.0: `THIRD_PARTY/lean4/LICENSE`); it carries a modification notice.
+- The package needs Lean 4 (the toolchain of `lean-toolchain`, Apache License, Version 2.0) to be built; it does
+  not contain it.

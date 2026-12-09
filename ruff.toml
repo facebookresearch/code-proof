@@ -1,0 +1,24 @@
+# Lint and format configuration for every Python file in the repository (tools/lint.py).
+#
+# Line length 100: the skill's scripts and tests are written to it.
+line-length = 100
+target-version = "py311"
+
+# The programs the breeze lane verifies, not tooling: its worked examples and the task corpus
+# (some deliberately buggy). Their source is quoted in INPUT.md and the reports, so it stays as
+# written.
+extend-exclude = [
+  "skills/code-proof/breeze/examples",
+  # Vendored in the open-source export, with their own style rules and checks: flight's
+  # semantics and cert's proofcert subset.
+  "skills/code-proof/semantics",
+  "skills/code-proof/proofcert",
+]
+
+[lint]
+# ANN: every function is annotated, parameters and return.
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "ANN"]
+# ANN401 (no `Any`): obligations.toml entries and status/profile records are JSON-shaped;
+# `dict[str, Any]` is their honest type.
+# RUF001 flags Greek letters as look-alikes of Latin ones; here they are Lean source (`α`, `σ`).
+ignore = ["ANN401", "RUF001"]

@@ -1,0 +1,14 @@
+{
+  "name": "code-proof",
+  "owner": {
+    "name": "Meta Platforms, Inc."
+  },
+  "description": "The code-proof skill: find bugs in real code with Lean 4, and prove their absence in C.",
+  "plugins": [
+    {
+      "name": "code-proof",
+      "source": "./",
+      "description": "Find bugs in real code with Lean 4, and prove their absence in C. Breeze (minutes, any language) and flight (days to weeks, any language; bootstrapped example semantics and example frontends for 15 languages, not complete; C and C++ the most developed) mainly find bugs: counterexamples are replayed on the real code, and proofs hold only as far as the LLM's encoding or a tested semantics does. Cert (C only) proves no undefined behaviour and functional specs against CompCert's C semantics (Csem) of the original file, including contracts for any client of a library. Self-contained: one folder with everything the three lanes run."
+    }
+  ]
+}
