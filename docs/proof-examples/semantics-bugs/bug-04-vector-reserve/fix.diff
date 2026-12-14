@@ -1,0 +1,56 @@
+diff --git a/Languages/Cxx/Lib/Std.lean b/Languages/Cxx/Lib/Std.lean
+index 6b30105..c00e701 100644
+--- a/Languages/Cxx/Lib/Std.lean
++++ b/Languages/Cxx/Lib/Std.lean
+@@ -36,6 +36,31 @@ def coerce (t : Ty) (v : Val) : Val :=
+   | .bool, .int _ z => .bool (z != 0)
+   | _, _ => v
+ 
++/-- `maxSize t` is `vector<T>::max_size()` as libstdc++ computes it
++(`_S_max_size`: `PTRDIFF_MAX / sizeof(T)` with the allocator's
++bound no smaller); a `reserve` or `vector(n, v)` past that bound
++throws `std::length_error` ([vector.capacity]). In bytes, `sizeof` of an element type `t`
++is ([basic.types], LP64): its width over 8 for an integer, 1 for
++`bool` (a `vector<bool>` is bit-packed yet rejected by the
++slice), 8 for `double`, 32 for `std::string` (libstdc++), 24 for
++a nested `std::vector`, and unknown here for any other type
++(`none`, since a record's layout needs its definition). -/
++def elemSize : Ty → Option Nat
++  | .int k => some (k.width / 8)
++  | .bool => some 1
++  | .f64 => some 8
++  | .bytes => some 32
++  | .seq _ => some 24
++  | .record _ => none
++  | _ => none
++
++/-- When the element type's size is not known here — a record's
++layout needs its definition — the value is `none`, leaving the
++in-range no-op unchanged; otherwise `vector<T>::max_size()` is
++`(2^63 - 1) / sizeof(T)`. -/
++def maxSize (t : Ty) : Option Nat :=
++  elemSize t |>.map (fun s => (2 ^ 63 - 1) / s)
++
+ /-- The `std::vector` model. -/
+ def vector (f : String) (args : List Val) : M Val :=
+   match f, args with
+@@ -47,9 +72,17 @@ def vector (f : String) (args : List Val) : M Val :=
+       if vs.isEmpty then throw (.ub "pop_back on an empty vector") else pure (.seq t vs.dropLast)
+   | "clear", [.seq t _] => pure (.seq t [])
+   | "append", [.seq t vs, .seq _ ws] => pure (.seq t (vs ++ ws.map (coerce t)))
+-  | "reserve", [s@(.seq _ _), _] => pure s
++  | "reserve", [s@(.seq t _), .int _ n] =>
++      match maxSize t with
++      | some m => if m < n.toNat then throw (.exn "std::length_error") else pure s
++      | none => pure s
+   -- Building `vector(n, v)` out of an empty vector of its type.
+-  | "replicate", [.seq t _, .int _ n, v] => pure (.seq t (List.replicate n.toNat (coerce t v)))
++  | "replicate", [.seq t _, .int _ n, v] =>
++      match maxSize t with
++      | some m =>
++          if m < n.toNat then throw (.exn "std::length_error")
++          else pure (.seq t (List.replicate n.toNat (coerce t v)))
++      | none => pure (.seq t (List.replicate n.toNat (coerce t v)))
+   | "back", [.seq _ vs] =>
+       match vs.getLast? with
+       | some v => pure v

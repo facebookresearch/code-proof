@@ -1,0 +1,1 @@
+Machine-checked safety and functional proofs for the full FastLZ compression library, over its extracted C semantics model.

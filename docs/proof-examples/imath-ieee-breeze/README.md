@@ -1,0 +1,1 @@
+An IEEE floating-point overflow that the stock Breeze encoding cannot represent, with a second model carrying software floating-point arithmetic that exhibits it concretely.

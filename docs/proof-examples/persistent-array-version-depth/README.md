@@ -1,0 +1,1 @@
+A three-version persistent-array client whose behaviour lies outside the frozen two-version Breeze model.

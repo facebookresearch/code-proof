@@ -1,0 +1,19 @@
+diff --git a/Core/Interp.lean b/Core/Interp.lean
+index fcf3fb2..0194474 100644
+--- a/Core/Interp.lean
++++ b/Core/Interp.lean
+@@ -167,9 +167,13 @@ def permute {α} : Nat → List α → M (List α)
+       pure (x :: rest)
+ 
+ /-- In order, a range-`for` visits these elements: the record `pair`
+-of key and value is a map's element. -/
++of key and value is a map's element, while each byte as a `char`
++(`i8`, `-fsigned-char` on the pinned target) is a byte string's
++element, as `std::string::operator[]`
++(`Languages/Cxx/Lib/Std.lean`) yields it. -/
+ def elements (fuel : Nat) : Val → M (List Val)
+   | .seq _ vs => pure vs
++  | .bytes bs => pure (bs.map fun b => .int .i8 (convert .i8 b.toNat))
+   | .omap _ _ es => pure (es.map fun (k, v) => .record "pair" [k, v])
+   | .umap _ _ es => permute fuel (es.map fun (k, v) => .record "pair" [k, v])
+   | .uset _ es => permute fuel es

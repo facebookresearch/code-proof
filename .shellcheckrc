@@ -1,0 +1,5 @@
+# Resolve "# shellcheck source=" relative to each script.
+source-path=SCRIPTDIR
+external-sources=true
+# sed over multi-line text is clearer than ${var//...} here.
+disable=SC2001
