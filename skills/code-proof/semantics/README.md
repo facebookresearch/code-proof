@@ -37,7 +37,8 @@ Core/  CoreTests/  Proofs/   shared, language-independent: values, outcomes, con
 Languages/<Lang>/            Semantics/, Lib/ (library models), Proofs/, Tests/, Frontend/
                              (compiler AST -> Lean, fail-closed), Conformance/, oracle.toml,
                              DIVERGENCES.md; _template/ is the skeleton of a new language
-tools/                       shared drivers: difftest (langdriver), mutation (langmutate)
+tools/                       shared drivers: difftest (langdriver), mutation (langmutate),
+                             mutation testing of seed programs (muta-assist, tools/MUTA_ASSIST.md)
 ci/                          the gates (ci/check.sh [<Lang>]), pins, corpus fetch
 corpora/                     manifests for external suites (pinned; fetched, never vendored)
 ```
