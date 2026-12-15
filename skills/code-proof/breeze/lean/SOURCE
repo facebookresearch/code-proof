@@ -2,7 +2,7 @@
 # sha256 of the upstream bytes of each file at rev; files: sha256 of those lines.
 # srcdir: where each vendored directory sits upstream.
 repo https://github.com/facebookresearch/leanified-hoare-logic
-rev 9c464764362dc1df8dc12d3602656391e22ab565
+rev 6c0c255fe849e9b4255942679578d6bd95608e1d
 srcdir LHL LHL
 srcdir LHLConc concurrency/LHLConc
 files 68617788997dfcbaa4c912fc6c69a5b8512ef9060e683a4ac30a1139c93c6e40

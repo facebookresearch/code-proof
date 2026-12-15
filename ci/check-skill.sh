@@ -72,6 +72,9 @@ python3 skills/code-proof/tests/test_preflight_launcher.py
 python3 skills/code-proof/tests/test_preflight.py
 python3 skills/code-proof/tests/test_pin_check.py
 python3 skills/code-proof/tests/test_oracle_pin.py
+# muta-assist's tests name seed programs relative to the semantics directory, so they run there.
+(cd skills/code-proof/semantics && python3 tools/muta_assist_operators_test.py &&
+  python3 tools/muta_assist_test.py && python3 tools/muta_assist_audit_test.py)
 
 if [[ $lean == 1 ]]; then
   step "lake build (skills/code-proof/breeze/lean)"
