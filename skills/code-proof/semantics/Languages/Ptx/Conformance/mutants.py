@@ -71,7 +71,7 @@ MUTANTS: list[tuple[str, str, str, str]] = [
     # f32 and bf16
     ("fma-rounds-twice", V, "canon q (ExecFloat.fma (ofBits a) (ofBits b) (ofBits c))",
      "canon q (ofBits a * ofBits b + ofBits c)"),
-    ("fma-rm-toward-zero", V, "(rounding := .towardNegativeInfinity))", "(rounding := .towardZero))"),
+    ("fma-rm-toward-zero", V, "(mode := .down))", "(mode := .towardZero))"),
     ("rcp-inverted", V, "canon q (ofBits 0x3F800000 / ofBits a)", "canon q (ofBits a / ofBits 0x3F800000)"),
     # NaN results: the chosen NaN (`Env.nan`), the canonical NaN when the choice is not a NaN
     ("nan-result-not-replaced", V, "if isNaN w then nanOr q else w", "w"),
