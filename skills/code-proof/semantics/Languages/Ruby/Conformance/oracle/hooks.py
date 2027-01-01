@@ -15,7 +15,7 @@ UNIT_TARGETS=["RubyTests","Harness.Ruby"]
 BUILD_TARGETS=["Ruby","Harness.Ruby"]
 COPY=["Core","Proofs","Languages","tools","lakefile.toml","lake-manifest.json","lean-toolchain","Core.lean","Proofs.lean"]
 MUTANT_LEAN_TIMEOUT=60
-GEN_DEV=[]
+GEN_DEV=[(1, 15), (10, 15)]
 FUEL=100000
 def hashes(paths):
  return [(p.name,hashlib.sha256(p.read_bytes()).hexdigest()) for p in paths]

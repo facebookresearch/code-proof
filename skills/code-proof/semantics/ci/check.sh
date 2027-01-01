@@ -257,6 +257,10 @@ lang_gates() {
     || { grep -vE '"verdict": "(agree|reject-ok)"' "$tmp/$L-hw.jsonl"; fail "$L handwritten difftest"; }
   verdicts "$tmp/$L-hw.jsonl"
   local gen=() g seed count
+  if [[ -f $conf/generator_test.py ]]; then
+    step "Check Ruby reproducibility and held-out isolation"
+    python3 "$conf/generator_test.py" || fail "ruby-generator-check-failed"
+  fi
   if [[ -f $conf/generators/gen.py ]]; then
     step "$L: difftest: generated dev corpus (generators/gen.py seeds ${gen_dev[*]%%:*}; held-out fifths not run)"
     for g in "${gen_dev[@]}"; do
