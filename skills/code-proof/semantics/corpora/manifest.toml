@@ -13,3 +13,9 @@ repository = "python/cpython"
 commit = "2c2462afc5d978d31f3d073001fc202d269917ff"   # v3.12.16
 paths = ["Lib/test"]
 langs = ["Python"]
+
+[ruby]
+repository = "ruby/ruby"
+commit = "a704b7cd95a42cc0cf5f307137bf3aac0285b915"
+paths = ["test/ruby/test_fixnum.rb", "test/ruby/test_assignment.rb", "test/ruby/sentence.rb"]
+langs = ["Ruby"]
