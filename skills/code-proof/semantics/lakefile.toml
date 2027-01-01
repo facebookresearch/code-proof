@@ -1,6 +1,6 @@
 name = "LeanSemantics"
 version = "0.1.0"
-defaultTargets = ["Core", "Proofs", "Rust", "Python", "RustProofs", "PythonProofs", "CSharp", "JavaScript", "TypeScript", "Go", "Java", "Kotlin", "Swift", "Hack", "Erlang", "OCaml", "C", "Cpp", "Ptx", "Harness"]
+defaultTargets = ["Core", "Proofs", "Rust", "Python", "Ruby", "RustProofs", "PythonProofs", "CSharp", "JavaScript", "TypeScript", "Go", "Java", "Kotlin", "Swift", "Hack", "Erlang", "OCaml", "C", "Cpp", "Ptx", "Harness"]
 
 # Certified IEEE floating point (lean-dojo/FloatLib, MIT); brings mathlib v4.35.0.
 [[require]]
@@ -31,6 +31,11 @@ globs = ["Rust.Semantics.*", "Rust.Lib.*"]
 name = "Python"
 srcDir = "Languages"
 globs = ["Python.Semantics.*", "Python.Lib.*"]
+
+[[lean_lib]]
+name = "Ruby"
+srcDir = "Languages"
+globs = ["Ruby.Semantics.*"]
 
 [[lean_lib]]
 name = "CSharp"
@@ -140,6 +145,11 @@ globs = ["Rust.Tests.+"]
 name = "PythonTests"
 srcDir = "Languages"
 globs = ["Python.Tests.+"]
+
+[[lean_lib]]
+name = "RubyTests"
+srcDir = "Languages"
+globs = ["Ruby.Tests.+"]
 
 [[lean_lib]]
 name = "CSharpTests"

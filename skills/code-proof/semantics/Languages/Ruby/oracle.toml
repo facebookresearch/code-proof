@@ -1,0 +1,7 @@
+engine = "CRuby"
+version = "4.0.10"
+revision = "a704b7cd95a42cc0cf5f307137bf3aac0285b915"
+prism = "1.8.2"
+flags = ["--disable-gems"]
+platform = "x86_64-linux"
+env = { PATH = "/usr/bin:/bin" }
