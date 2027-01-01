@@ -10,8 +10,9 @@ _,PIN=load_pin()
 SUPPORTED_NODES = {
     "Program": "structural", "Statements": "structural", "Def": "pattern",
     "Parameters": "pattern", "RequiredParameter": "pattern", "Arguments": "structural",
-    "Integer": "modelled", "LocalVariableRead": "modelled", "LocalVariableWrite": "modelled",
-    "Call": "pattern",
+    "Integer": "modelled", "True": "modelled", "False": "modelled", "Nil": "modelled",
+    "LocalVariableRead": "modelled", "LocalVariableWrite": "modelled", "Call": "pattern",
+    "If": "modelled", "Else": "structural", "Return": "modelled", "Parentheses": "structural",
 }
 
 class Rejection(Exception):
@@ -50,7 +51,7 @@ class Translator:
    if n.get("kind")!="Def": fail(n,"RB_TOPLEVEL","only method definitions are allowed")
    name=f(n,"name")
    if not isinstance(name,str) or not re.fullmatch(r"[a-z_][A-Za-z0-9_]*",name) or name=="program": fail(n,"RB_NAME","method name is invalid or reserved by the generated module")
-   if f(n,"receiver") is not None: fail(n,"RB_DEF_TARGET","singleton methods are outside the supported slice")
+   if f(n,"receiver") is not None: fail(n,"RB_DEF_TARGET","singleton methods are not supported")
    if name in self.funcs: fail(n,"RB_DUP_DEF","duplicate method definition")
    self.funcs[name]=n
   if not self.funcs: fail(ast,"RB_EMPTY","at least one method definition is required")
@@ -67,7 +68,7 @@ class Translator:
   def visit(name):
    state[name]=1
    for target,node in graph[name]:
-    if state[target]==1: fail(node,"RB_RECURSION","recursive methods are outside the supported slice")
+    if state[target]==1: fail(node,"RB_RECURSION","recursive methods are not supported")
     if state[target]==0: visit(target)
    state[name]=2
   for name in self.funcs:
@@ -76,8 +77,8 @@ class Translator:
    p=f(n,"parameters"); ps=[f(x,"name") for x in f(p,"requireds",[])]
    if any(f(p,k) for k in ("optionals","rest","posts","keywords","keyword_rest","block")): fail(p,"RB_ARGS","only required positional parameters are supported")
    ls=f(n,"locals",[])
-   if len(set(ps))!=len(ps) or len(set(ls))!=len(ls): fail(n,"RB_LOCAL","duplicate local or parameter")
-   if any(x not in ls for x in ps): fail(n,"RB_ARGS","parameter is absent from local table")
+   if len(set(ps))!=len(ps) or len(set(ls))!=len(ls): fail(n,"RB_LOCAL","duplicate local variable or parameter")
+   if any(x not in ls for x in ps): fail(n,"RB_ARGS","parameter is missing from local variable table")
    self.params[name]=ps; self.slots[name]={x:i for i,x in enumerate(ls)}
  def expr(self,n,name,env):
   k=n.get("kind")
@@ -91,14 +92,14 @@ class Translator:
    return f".local {slot}",set(env[slot])
   if k=="Parentheses":
    b=f(n,"body"); xs=f(b,"body",[]) if b and b.get("kind")=="Statements" else [b]
-   if len(xs)!=1 or xs[0] is None: fail(n,"RB_PARENS","parentheses must contain one expression")
+   if len(xs)!=1 or xs[0] is None: fail(n,"RB_PARENS","parentheses must contain exactly one expression")
    return self.expr(xs[0],name,env)
   if k=="Call":
    recv=f(n,"receiver"); op=f(n,"name"); an=f(n,"arguments"); args=f(an,"arguments",[]) if an else []
-   if f(n,"call_operator_loc") is not None: fail(n,"RB_OPERATOR","explicit receiver operators are outside the supported slice")
+   if f(n,"call_operator_loc") is not None: fail(n,"RB_OPERATOR","operator calls with an explicit receiver are not supported")
    if recv is None:
     if op not in self.funcs: fail(n,"RB_CALL","only calls to defined methods are supported")
-    if len(args)!=len(self.params[op]): fail(n,"RB_ARITY","method call arity does not match")
+    if len(args)!=len(self.params[op]): fail(n,"RB_ARITY","wrong number of arguments in method call")
     vals=[]
     for x in args:
      code,tags=self.expr(x,name,env)
@@ -107,25 +108,25 @@ class Translator:
     return f".call {json.dumps(op)} [{', '.join(vals)}]", {"Int"}
    if op in {"-@","+@"} and not args:
     value,tags=self.expr(recv,name,env)
-    if tags!={"Int"}: fail(n,"RB_INT","unary sign requires an integer")
+    if tags!={"Int"}: fail(n,"RB_INT","unary sign operator requires an integer operand")
     return (f".sub (.int 0) ({value})" if op=="-@" else value),{"Int"}
    if len(args)!=1: fail(n,"RB_OPERATOR","binary operator requires one right operand")
    left,lt=self.expr(recv,name,env); right,rt=self.expr(args[0],name,env)
-   ops={"+":("add","Int"),"-":("sub","Int")}
-   if op not in ops: fail(n,"RB_OPERATOR","operator is outside the supported slice")
+   ops={"+":("add","Int"),"-":("sub","Int"),"<":("lt","Bool"),"==":("eq","Bool")}
+   if op not in ops: fail(n,"RB_OPERATOR","unsupported operator")
    fun,typ=ops[op]
    if op in {"+","-","<"} and (lt!={"Int"} or rt!={"Int"}): fail(n,"RB_INT","operator operands must be integers on every path")
    return f".{fun} ({left}) ({right})",({"Int"} if typ=="Int" else {"True","False"})
   fail(n,"RB_EXPR",f"unsupported expression node {k}")
  def stmt(self,n,name,env,tail=False):
   if n is None:
-   if tail: fail(None,"RB_RETURN_TYPE","functions return integers in this slice")
+   if tail: fail(None,"RB_RETURN_TYPE","methods must return integers")
    return ".skip",env
   k=n.get("kind")
   if k=="Statements":
    xs=f(n,"body",[])
    if not xs:
-    if tail: fail(n,"RB_RETURN_TYPE","functions return integers in this slice")
+    if tail: fail(n,"RB_RETURN_TYPE","methods must return integers")
     return ".skip",env
    codes=[]; cur=env
    for i,x in enumerate(xs):
@@ -135,18 +136,18 @@ class Translator:
    a=f(n,"arguments"); xs=f(a,"arguments",[]) if a else []
    if len(xs)>1: fail(n,"RB_RETURN","return accepts at most one value")
    value,tags=self.expr(xs[0],name,env) if xs else (".nil",{"Nil"})
-   if tags!={"Int"}: fail(n,"RB_RETURN_TYPE","functions return integers in this slice")
+   if tags!={"Int"}: fail(n,"RB_RETURN_TYPE","methods must return integers")
    return f".ret ({value})",env
   if k=="LocalVariableWrite":
    slot=self.slots[name].get(f(n,"name"))
    if slot is None: fail(n,"RB_NAME","unknown local variable")
    value,tags=self.expr(f(n,"value"),name,env); out=cp(env); out[slot]=tags; code=f".assign {slot} ({value})"
-   if tail and tags!={"Int"}: fail(n,"RB_RETURN_TYPE","functions return integers in this slice")
+   if tail and tags!={"Int"}: fail(n,"RB_RETURN_TYPE","methods must return integers")
    return (f".seq [{code}, .ret (.local {slot})]" if tail else code),out
   if k=="If":
    pred=self.expr(f(n,"predicate"),name,env)[0]; yes,ye=self.stmt(f(n,"statements"),name,cp(env),tail); alt=f(n,"subsequent")
    if alt is None:
-    if tail: fail(n,"RB_RETURN_TYPE","if used as a function result requires else")
+    if tail: fail(n,"RB_RETURN_TYPE","if expression used as a method result requires an else branch")
     no,ne=".skip",cp(env)
    elif alt.get("kind")=="Else": no,ne=self.stmt(f(alt,"statements"),name,cp(env),tail)
    elif alt.get("kind")=="If": no,ne=self.stmt(alt,name,cp(env),tail)
@@ -154,7 +155,7 @@ class Translator:
    return f".ite ({pred}) ({yes}) ({no})",join(ye,ne)
   if k in {"Call","Integer","True","False","Nil","LocalVariableRead","Parentheses"}:
    val,tags=self.expr(n,name,env)
-   if tail and tags!={"Int"}: fail(n,"RB_RETURN_TYPE","functions return integers in this slice")
+   if tail and tags!={"Int"}: fail(n,"RB_RETURN_TYPE","methods must return integers")
    return (f".ret ({val})" if tail else ".skip"),env
   fail(n,"RB_STMT",f"unsupported statement node {k}")
  def compile(self):
@@ -169,7 +170,7 @@ class Translator:
   return "\n".join(["open Ruby",*out,f"def program : Ruby.Program := {{ funcs := [{symbols}] }}"])
 def main(argv=None):
  p=argparse.ArgumentParser(); p.add_argument("--src",required=True,type=Path); p.add_argument("--module",required=True); p.add_argument("--func"); a=p.parse_args(argv)
- if not re.fullmatch(r"[A-Z][A-Za-z0-9_]*",a.module): print("REJECT RB_MODULE line=1 column=0 invalid module",file=sys.stderr); return 3
+ if not re.fullmatch(r"[A-Z][A-Za-z0-9_]*",a.module): print("REJECT RB_MODULE line=1 column=0 invalid module name",file=sys.stderr); return 3
  try:
   t=Translator(prism(a.src))
   if a.func is not None and a.func not in t.funcs: fail(t.ast,"RB_FUNC","selected method is not defined")

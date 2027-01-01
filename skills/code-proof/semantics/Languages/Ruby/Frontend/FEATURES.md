@@ -4,7 +4,7 @@ This document describes the narrow Ruby subset accepted by the initial frontend 
 
 ## Supported Subset
 
-The Ruby frontend supports only the narrow Stage 2 integer slice: top-level regular methods, required positional parameters, integer literals, unary signs, `+`/`-`, local reads and assignments, non-recursive calls to methods defined in the same file, and implicit integer returns. Conditionals, explicit `return`, booleans/`nil`, and all other node kinds and shapes are rejected.
+The frontend accepts top-level regular method definitions with required positional parameters only. Methods take integer arguments and return integer values. Method bodies support local variables and the integer operators `+`, `-`, `<`, and `==`. Control flow covers `if`, `elsif`, and `else` branches, early `return`, and implicit return from the trailing expression. Truthiness treats `0` as truthy and treats only `false` and `nil` as falsy. Method calls are limited to non-recursive calls to methods defined in the same program, passing integer arguments only.
 
 A Ruby method named `program` is rejected with `RB_NAME` because it collides with the generated Lean definition name. Any case where an integer return value cannot be guaranteed, such as an empty method or a trailing `if` without an `else` branch, is rejected with `RB_RETURN_TYPE`.
 
@@ -64,11 +64,11 @@ The generated table below classifies every node in Prism 1.8.2. Supported nodes 
 | `ConstantWrite` | rejected | Unsupported |
 | `Def` | pattern | Top-level method definition |
 | `Defined` | rejected | Unsupported |
-| `Else` | rejected | Branch boundary |
+| `Else` | structural | Branch boundary |
 | `EmbeddedStatements` | rejected | Unsupported |
 | `EmbeddedVariable` | rejected | Unsupported |
 | `Ensure` | rejected | Unsupported |
-| `False` | rejected | Falsy boolean |
+| `False` | modelled | Falsy boolean |
 | `FindPattern` | rejected | Unsupported |
 | `FlipFlop` | rejected | Unsupported |
 | `Float` | rejected | Unsupported |
@@ -84,7 +84,7 @@ The generated table below classifies every node in Prism 1.8.2. Supported nodes 
 | `GlobalVariableWrite` | rejected | Unsupported |
 | `Hash` | rejected | Unsupported |
 | `HashPattern` | rejected | Unsupported |
-| `If` | rejected | If, else, and elsif |
+| `If` | modelled | If, else, and elsif |
 | `Imaginary` | rejected | Unsupported |
 | `Implicit` | rejected | Unsupported |
 | `ImplicitRest` | rejected | Unsupported |
@@ -125,7 +125,7 @@ The generated table below classifies every node in Prism 1.8.2. Supported nodes 
 | `MultiTarget` | rejected | Unsupported |
 | `MultiWrite` | rejected | Unsupported |
 | `Next` | rejected | Unsupported |
-| `Nil` | rejected | Falsy value |
+| `Nil` | modelled | Falsy value |
 | `NoKeywordsParameter` | rejected | Unsupported |
 | `NumberedParameters` | rejected | Unsupported |
 | `NumberedReferenceRead` | rejected | Unsupported |
@@ -133,7 +133,7 @@ The generated table below classifies every node in Prism 1.8.2. Supported nodes 
 | `OptionalParameter` | rejected | Unsupported |
 | `Or` | rejected | Unsupported |
 | `Parameters` | pattern | Required positional parameters |
-| `Parentheses` | rejected | Single expression |
+| `Parentheses` | structural | Single expression |
 | `PinnedExpression` | rejected | Unsupported |
 | `PinnedVariable` | rejected | Unsupported |
 | `PostExecution` | rejected | Unsupported |
@@ -149,7 +149,7 @@ The generated table below classifies every node in Prism 1.8.2. Supported nodes 
 | `RescueModifier` | rejected | Unsupported |
 | `RestParameter` | rejected | Unsupported |
 | `Retry` | rejected | Unsupported |
-| `Return` | rejected | Zero or one return value |
+| `Return` | modelled | Zero or one return value |
 | `Self` | rejected | Unsupported |
 | `ShareableConstant` | rejected | Unsupported |
 | `SingletonClass` | rejected | Unsupported |
@@ -161,7 +161,7 @@ The generated table below classifies every node in Prism 1.8.2. Supported nodes 
 | `String` | rejected | Unsupported |
 | `Super` | rejected | Unsupported |
 | `Symbol` | rejected | Unsupported |
-| `True` | rejected | Truthy boolean |
+| `True` | modelled | Truthy boolean |
 | `Undef` | rejected | Unsupported |
 | `Unless` | rejected | Unsupported |
 | `Until` | rejected | Unsupported |

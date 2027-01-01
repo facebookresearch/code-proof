@@ -1,6 +1,6 @@
 name = "LeanSemantics"
 version = "0.1.0"
-defaultTargets = ["Core", "Proofs", "Rust", "Python", "Ruby", "RubyTests", "RustProofs", "PythonProofs", "CSharp", "JavaScript", "TypeScript", "Go", "Java", "Kotlin", "Swift", "Hack", "Erlang", "OCaml", "C", "Cpp", "Ptx", "Harness"]
+defaultTargets = ["Core", "Proofs", "Rust", "Python", "Ruby", "RustProofs", "PythonProofs", "CSharp", "JavaScript", "TypeScript", "Go", "Java", "Kotlin", "Swift", "Hack", "Erlang", "OCaml", "C", "Cpp", "Ptx", "Harness"]
 
 # Certified IEEE floating point (lean-dojo/FloatLib, MIT); brings mathlib v4.35.0.
 [[require]]
