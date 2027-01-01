@@ -184,7 +184,7 @@ step "axioms: every theorem and definition rests on Lean's standard axioms only"
 open Lean in
 #eval show CoreM Unit from do
   let env ← getEnv
-  let roots : List Name := [`Core, `Proofs, `Rust, `Python, `CSharp, `JavaScript, `TypeScript, `Go, `Java, `Kotlin, `Swift, `Hack, `Erlang, `OCaml, `C, `Cpp, `Ptx]
+  let roots : List Name := [`Core, `Proofs, `Rust, `Python, `Ruby, `CSharp, `JavaScript, `TypeScript, `Go, `Java, `Kotlin, `Swift, `Hack, `Erlang, `OCaml, `C, `Cpp, `Ptx]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut checked := 0
   let mut bad := 0
@@ -322,10 +322,16 @@ ptx_gates() {
   fi
 }
 
+ruby_gates() {
+  step "Ruby: unit tests"
+  lake build RubyTests
+}
+
 for l in "${langs[@]}"; do
   case $l in
     Rust) rust_gates ;;
     Python) python_gates ;;
+    Ruby) ruby_gates ;;
     Ptx) ptx_gates ;;
     *) if [[ -f Languages/$l/Conformance/oracle/hooks.py ]]; then lang_gates "$l"; else fail "no gates for $l"; fi ;;
   esac
