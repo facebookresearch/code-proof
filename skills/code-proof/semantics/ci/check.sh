@@ -323,8 +323,7 @@ ptx_gates() {
 }
 
 ruby_gates() {
-  step "Ruby: unit tests"
-  lake build RubyTests
+  lang_gates Ruby
 }
 
 for l in "${langs[@]}"; do
