@@ -184,7 +184,7 @@ step "axioms: every theorem and definition rests on Lean's standard axioms only"
 open Lean in
 #eval show CoreM Unit from do
   let env ← getEnv
-  let roots : List Name := [`Core, `Proofs, `Rust, `Python, `CSharp, `JavaScript, `TypeScript, `Go, `Java, `Kotlin, `Swift, `Hack, `Erlang, `OCaml, `C, `Cpp, `Ptx]
+  let roots : List Name := [`Core, `Proofs, `Rust, `Python, `Ruby, `CSharp, `JavaScript, `TypeScript, `Go, `Java, `Kotlin, `Swift, `Hack, `Erlang, `OCaml, `C, `Cpp, `Ptx]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let mut checked := 0
   let mut bad := 0
@@ -304,6 +304,10 @@ python_gates() {
   lang_gates Python
 }
 
+ruby_gates() {
+  lang_gates Ruby
+}
+
 # PTX's oracle is a GPU (Languages/Ptx/oracle.toml), which CI does not have: the
 # difftest against recorded GPU results runs where the GPU is (Languages/Ptx/README.md).
 # Here: the unit tests, the frontend's rejections, and every handwritten program
@@ -326,6 +330,7 @@ for l in "${langs[@]}"; do
   case $l in
     Rust) rust_gates ;;
     Python) python_gates ;;
+    Ruby) ruby_gates ;;
     Ptx) ptx_gates ;;
     *) if [[ -f Languages/$l/Conformance/oracle/hooks.py ]]; then lang_gates "$l"; else fail "no gates for $l"; fi ;;
   esac
